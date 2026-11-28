@@ -1,6 +1,8 @@
 # ACHYO 邮箱验证码中继：Render 封锁 465/587 出站时，由 GitHub runner 代投
-# 优先走仓库 SMTP Secrets（ACHYO_SMTP_*），否则回退 GitHub 自带 SMTP（零配置，用 GITHUB_TOKEN）
+# 优先走仓库 SMTP Secrets（ACHYO_SMTP_*，兼容旧的 AYCHO_SMTP_*），
+# 否则回退 GitHub 自带 SMTP（零配置，用 GITHUB_TOKEN）
 name: ACHYO Mail
+run-name: ${{ github.event.client_payload.rid || format('manual-{0}', github.run_id) }}
 on:
   repository_dispatch:
     types: [achyo-mail]
@@ -20,10 +22,10 @@ jobs:
           GHA_FROM_NAME: ${{ github.event.client_payload.from_name }}
           GHA_TEXT_B64: ${{ github.event.client_payload.text_b64 }}
           GHA_HTML_B64: ${{ github.event.client_payload.html_b64 }}
-          S_HOST: ${{ secrets.ACHYO_SMTP_HOST }}
-          S_PORT: ${{ secrets.ACHYO_SMTP_PORT }}
-          S_USER: ${{ secrets.ACHYO_SMTP_USER }}
-          S_PASS: ${{ secrets.ACHYO_SMTP_PASS }}
+          S_HOST: ${{ secrets.ACHYO_SMTP_HOST || secrets.AYCHO_SMTP_HOST }}
+          S_PORT: ${{ secrets.ACHYO_SMTP_PORT || secrets.AYCHO_SMTP_PORT }}
+          S_USER: ${{ secrets.ACHYO_SMTP_USER || secrets.AYCHO_SMTP_USER }}
+          S_PASS: ${{ secrets.ACHYO_SMTP_PASS || secrets.AYCHO_SMTP_PASS }}
           GH_OWNER: ${{ github.repository_owner }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
