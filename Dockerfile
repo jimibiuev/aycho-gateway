@@ -1,4 +1,4 @@
-# AYCHO Gateway Dockerfile（Railway / Render 通用）
+# ACHYO Gateway Dockerfile（Railway / Render 通用）
 # node-pty 是 C++ 原生模块，必须编译成功 + 运行时能加载。
 # 崩溃根因通常是：.node 二进制缺失 / glibc 不匹配 / 编译工具缺失。
 # 本镜像在构建期编译 node-pty，并加启动自检（加载失败立刻报错可读）。

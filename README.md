@@ -1,4 +1,4 @@
-# AYCHO terminal-server（B 模块 · 终端后端）
+# ACHYO terminal-server（B 模块 · 终端后端）
 
 右侧工作台「终端」面板的真实后端：**node-pty 伪终端 + WebSocket**，并顺带静态托管前端目录（这样终端面板的
 `same-origin` 直连候选也能命中，无需跨端口）。
@@ -69,7 +69,7 @@ Windows 需 `windows-build-tools` 或 VS Build Tools。若安装失败，服务�
 ## 前端侧联调
 
 前端按 `same-origin → ws://localhost:8787/pty → ws://127.0.0.1:8787/pty` 顺序尝试，
-可用 `localStorage['aycho.term.ws'] = 'ws://主机:端口/pty'` 覆盖。
+可用 `localStorage['achyo.term.ws'] = 'ws://主机:端口/pty'` 覆盖。
 
 ```bash
 # 一条命令起后端 + 前端

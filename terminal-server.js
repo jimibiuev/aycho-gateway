@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* AYCHO module: terminal-server | owner: B | contract: v1
+/* ACHYO module: terminal-server | owner: B | contract: v1
  * 真实终端后端：HTTP 静态服务 + WebSocket(/pty) + node-pty 伪终端。
  * 协议（与 js/rb-terminal.js 对应）：
  *   client → server : {type:'init', cols, rows, cwd} / {type:'input', data} / {type:'resize', cols, rows} / {type:'ping'}
@@ -199,7 +199,7 @@ function broadcast(session, msg) {
 function attach(session, ws) {
   if (session.orphanTimer) { clearTimeout(session.orphanTimer); session.orphanTimer = null; session.orphanSince = 0; }
   session.sockets.add(ws);
-  ws.aycho = { sessionId: session.id, alive: true };
+  ws.achyo = { sessionId: session.id, alive: true };
   if (session.backend === 'none') {
     try { ws.send(JSON.stringify({ type: 'error', message: session.error })); } catch (_) {}
   }
@@ -307,7 +307,7 @@ function ensureJavaRuntime() {
       if (typeof process.getuid === 'function' && process.getuid() !== 0) return;
       if (!fs.existsSync('/usr/bin/apt-get')) return;
       let log = null;
-      try { log = fs.openSync('/tmp/aycho-jdk-bootstrap.log', 'a'); } catch (_) { return; }
+      try { log = fs.openSync('/tmp/achyo-jdk-bootstrap.log', 'a'); } catch (_) { return; }
       const child = spawn('/bin/bash', ['-lc',
         'apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openjdk-17-jdk-headless'
       ], { detached: true, stdio: ['ignore', log, log] });
@@ -321,23 +321,23 @@ ensureJavaRuntime();
 /* ------------------------------------------------------------------ 启动 */
 function startServer() {
 server.listen(PORT, HOST, () => {
-  const modelReady = !!(process.env.AYCHO_MODEL_BASE_URL && process.env.AYCHO_MODEL_API_KEY);
+  const modelReady = !!(process.env.ACHYO_MODEL_BASE_URL && process.env.ACHYO_MODEL_API_KEY);
   const mailReady = require('./lib/mailer').configured();
-  console.log('AYCHO 服务已启动（前端静态托管 + 统一后端网关 + 真实终端）');
+  console.log('ACHYO 服务已启动（前端静态托管 + 统一后端网关 + 真实终端）');
   console.log('  访问地址 : http://' + HOST + ':' + PORT + '/');
   console.log('  静态目录 : ' + STATIC_DIR);
   console.log('  API 网关 : /api/health · /api/auth/* · /api/chat · /api/share · /s/<slug>');
   console.log('  PTY 地址 : ws://' + HOST + ':' + PORT + '/pty');
   console.log('  工作目录 : ' + CWD);
   console.log('  Shell    : ' + SHELL + '  (node-pty: ' + (pty ? 'ok' : '缺失 → ' + ptyErr) + ')');
-  console.log('  模型服务 : ' + (modelReady ? '已配置 ' + process.env.AYCHO_MODEL_BASE_URL + ' / ' + (process.env.AYCHO_MODEL_NAME || '') : '未配置 → /api/chat 会提示缺少 Key'));
+  console.log('  模型服务 : ' + (modelReady ? '已配置 ' + process.env.ACHYO_MODEL_BASE_URL + ' / ' + (process.env.ACHYO_MODEL_NAME || '') : '未配置 → /api/chat 会提示缺少 Key'));
   console.log('  邮件服务 : ' + (mailReady ? '已配置 SMTP（验证码真实发送）' : '未配置 SMTP → 验证码输出到本控制台'));
   if (!WebSocketServer) console.error('  警告：缺少 ws 模块，请执行 npm install');
   /* 工作区云同步：容器重建后自动从 GitHub 恢复文件（未配置则自动跳过） */
   try {
     const gs = require('./lib/gitsync');
     const st = gs.status();
-    console.log('  云同步   : ' + (st.enabled ? st.repo + '@' + st.branch + (st.prefix ? '/' + st.prefix : '') + '（自动 pull + 改动自动 push）' : '未启用（未配置 AYCHO_WS_REPO / AYCHO_WS_TOKEN）'));
+    console.log('  云同步   : ' + (st.enabled ? st.repo + '@' + st.branch + (st.prefix ? '/' + st.prefix : '') + '（自动 pull + 改动自动 push）' : '未启用（未配置 ACHYO_WS_REPO / ACHYO_WS_TOKEN）'));
     gs.bootPull();
   } catch (e) { console.error('  云同步初始化失败：' + (e && e.message)); }
 });

@@ -1,7 +1,7 @@
-/* AYCHO module: server/lib/share | 真实分享（服务端存储 + 公网可访问的 HTML 页）
+/* ACHYO module: server/lib/share | 真实分享（服务端存储 + 公网可访问的 HTML 页）
  * 分享内容落盘到 server/data/shares/<id>.json，公开链接形如：
  *   https://<分享域名>/artifact/<ID>      ← 打开即 HTML 页面（与 traecontent 形态一致）
- *   <origin>/s/<ID>                       ← 带 AYCHO 外壳的只读查看页
+ *   <origin>/s/<ID>                       ← 带 ACHYO 外壳的只读查看页
  * 任何设备/浏览器打开都能取到内容（不是只存 localStorage 的假链接）。
  * 路由：
  *   POST   /api/share          建分享 {name,mime,content|contentB64,artifactId}
@@ -9,7 +9,7 @@
  *   DELETE /api/share/:id      停止分享（撤销，归属校验）
  *   GET    /api/shares         列出本账号的分享（需 Bearer）
  *   GET    /artifact/:id       公开 HTML 分享页（裸内容直出 / 非 HTML 走只读壳）
- *   GET    /s/:id              公开只读查看页（带 AYCHO 外壳）
+ *   GET    /s/:id              公开只读查看页（带 ACHYO 外壳）
  */
 'use strict';
 
@@ -39,16 +39,16 @@ function esc(s) {
 
 /* 请求来源（用于 /s/ 查看页、JSON 返回） */
 function baseOf(req) {
-  const env = String(process.env.AYCHO_PUBLIC_BASE || '').trim().replace(/\/+$/, '');
+  const env = String(process.env.ACHYO_PUBLIC_BASE || '').trim().replace(/\/+$/, '');
   if (env) return env;
   const proto = (req.headers['x-forwarded-proto'] || '').split(',')[0].trim() || (req.socket && req.socket.encrypted ? 'https' : 'http');
   const host = req.headers['x-forwarded-host'] || req.headers['host'] || 'localhost';
   return proto + '://' + host;
 }
 
-/* 分享链接专用前缀：优先 AYCHO_SHARE_BASE（独立分享域名），否则回落到请求来源 */
+/* 分享链接专用前缀：优先 ACHYO_SHARE_BASE（独立分享域名），否则回落到请求来源 */
 function linkBase(req) {
-  const env = String(process.env.AYCHO_SHARE_BASE || '').trim().replace(/\/+$/, '');
+  const env = String(process.env.ACHYO_SHARE_BASE || '').trim().replace(/\/+$/, '');
   return env || baseOf(req);
 }
 
@@ -72,7 +72,7 @@ function isHtmlShare(share) {
 
 /* 把分享内容渲染成一个自包含的只读页面 */
 function viewerHtml(share, base) {
-  const name = esc(share.name || 'AYCHO 分享');
+  const name = esc(share.name || 'ACHYO 分享');
   const mime = String(share.mime || '');
   const content = share.content == null ? '' : String(share.content);
   let inner;
@@ -89,7 +89,7 @@ function viewerHtml(share, base) {
   }
   return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<title>' + name + ' · AYCHO</title>' +
+    '<title>' + name + ' · ACHYO</title>' +
     '<style>' +
     ':root{color-scheme:dark}' +
     '*{box-sizing:border-box}body{margin:0;background:#0b0d12;color:#e7eaf3;font:14px/1.6 -apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}' +
@@ -106,19 +106,19 @@ function viewerHtml(share, base) {
     '.ay-btn{display:inline-block;padding:9px 16px;border-radius:10px;background:#4c6ef5;color:#fff;text-decoration:none}' +
     '.ay-foot{color:#6d7488;font-size:12px;text-align:center;padding:18px}' +
     '</style></head><body>' +
-    '<div class="ay-top"><div class="ay-logo"></div><div class="ay-name">' + name + '</div><span class="ay-badge">AYCHO 分享</span></div>' +
+    '<div class="ay-top"><div class="ay-logo"></div><div class="ay-name">' + name + '</div><span class="ay-badge">ACHYO 分享</span></div>' +
     '<div class="ay-body">' + inner + '</div>' +
-    '<div class="ay-foot">由 AYCHO 生成 · ' + esc(new Date(share.createdAt || Date.now()).toLocaleString('zh-CN')) + ' · ' + esc(base) + '</div>' +
+    '<div class="ay-foot">由 ACHYO 生成 · ' + esc(new Date(share.createdAt || Date.now()).toLocaleString('zh-CN')) + ' · ' + esc(base) + '</div>' +
     '</body></html>';
 }
 
-/* HTML 分享：内容直出（链接本身就是那个 HTML 页面），仅追加一个可关闭的 AYCHO 角标 */
+/* HTML 分享：内容直出（链接本身就是那个 HTML 页面），仅追加一个可关闭的 ACHYO 角标 */
 function artifactHtml(share, id, base) {
   const html = share.content == null ? '' : String(share.content);
-  const badge = '<div id="aycho-badge" style="position:fixed;right:14px;bottom:14px;z-index:2147483646;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(11,13,18,.82);border:1px solid rgba(255,255,255,.14);color:#e7eaf3;font:12px/1.4 -apple-system,\'Segoe UI\',Roboto,\'PingFang SC\',sans-serif;backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.35)">' +
+  const badge = '<div id="achyo-badge" style="position:fixed;right:14px;bottom:14px;z-index:2147483646;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(11,13,18,.82);border:1px solid rgba(255,255,255,.14);color:#e7eaf3;font:12px/1.4 -apple-system,\'Segoe UI\',Roboto,\'PingFang SC\',sans-serif;backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.35)">' +
     '<span style="width:14px;height:14px;border-radius:5px;background:linear-gradient(135deg,#5b7cfa,#9a6bff)"></span>' +
-    '<span>AYCHO 分享 · ' + esc(share.name || id) + '</span>' +
-    '<a href="#" onclick="var b=document.getElementById(\'aycho-badge\');if(b)b.remove();return false" style="color:#8b93a7;text-decoration:none">关闭</a></div>';
+    '<span>ACHYO 分享 · ' + esc(share.name || id) + '</span>' +
+    '<a href="#" onclick="var b=document.getElementById(\'achyo-badge\');if(b)b.remove();return false" style="color:#8b93a7;text-decoration:none">关闭</a></div>';
   const body = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, badge + '</body>') : (html + badge);
   return body;
 }
@@ -204,7 +204,7 @@ function artifact(req, res, q) {
   const share = { id: meta.id || meta.slug, slug: meta.id || meta.slug, name: meta.name, mime: meta.mime, createdAt: meta.createdAt, content: blob.content };
   const wantShell = q.shell === '1';
   if (!wantShell && isHtmlShare(share)) {
-    // 真 HTML 页：原样返回，附带 AYCHO 角标
+    // 真 HTML 页：原样返回，附带 ACHYO 角标
     res.writeHead(200, {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'public, max-age=60',
@@ -233,7 +233,7 @@ function stop(req, res, q) {
   if (i < 0) return sendJson(res, 404, { ok: false, message: '分享不存在' });
   /* 归属校验：有归属的分享只有创建者（或管理员令牌）能停 */
   const owner = d.shares[i].ownerUserId;
-  const admin = String(process.env.AYCHO_ADMIN_TOKEN || '');
+  const admin = String(process.env.ACHYO_ADMIN_TOKEN || '');
   const tok = bearer(req);
   if (owner && (!user || user.id !== owner) && !(admin && tok === admin)) {
     return sendJson(res, 403, { ok: false, message: '无权停止他人的分享' });

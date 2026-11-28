@@ -1,8 +1,8 @@
 {
-  "name": "aycho-terminal-server",
+  "name": "achyo-terminal-server",
   "version": "1.0.0",
   "private": true,
-  "description": "AYCHO Web 右侧工作台终端面板的真实后端（node-pty + ws），并顺带静态托管前端",
+  "description": "ACHYO Web 右侧工作台终端面板的真实后端（node-pty + ws），并顺带静态托管前端",
   "main": "terminal-server.js",
   "scripts": {
     "start": "node terminal-server.js",
